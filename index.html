@@ -1,0 +1,217 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><title>Tayyab’s Gym & Diet Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0b0b0d;--cd:#17171c;--or:#ff5a1f;--vo:#c6ff00;--tx:#f4f4f4;--mu:#9a9aa6;--ln:#2a2a31;color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:inherit}body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;padding-bottom:78px}
+h1,h2,h3,.big{font-family:Oswald,Impact,sans-serif;text-transform:uppercase;letter-spacing:.5px;margin:0}
+#app{max-width:720px;margin:auto;padding:12px}
+.hd{background:linear-gradient(135deg,#ff5a1f,#b3260a);border-radius:16px;padding:16px;margin-bottom:12px}
+.hd h1{font-size:30px}.hd h1 b{color:var(--vo)}.hd small{opacity:.9}
+.card{background:var(--cd);border:1px solid var(--ln);border-radius:14px;padding:14px;margin-bottom:12px}
+.card h2{color:var(--vo);font-size:20px;margin-bottom:8px}.card h3{font-size:16px;margin-bottom:6px;display:flex;justify-content:space-between;gap:8px}
+h3 small,.mu{color:var(--mu);font-size:13px;text-transform:none;font-family:inherit;letter-spacing:0}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px solid var(--ln)}.row b{cursor:pointer;color:var(--or);margin-left:8px}
+.bl{display:flex;justify-content:space-between;font-size:13px;margin-top:8px}.bar{height:9px;background:#26262d;border-radius:9px;overflow:hidden}.bar i{display:block;height:100%;border-radius:9px}
+input,select{background:#0f0f13;color:var(--tx);border:1px solid var(--ln);border-radius:9px;padding:9px;font:inherit;max-width:100%}
+.add{display:flex;gap:6px;margin-top:8px}.add select{flex:1;min-width:0}.add input{width:80px}
+button{background:var(--or);color:#fff;border:0;border-radius:9px;padding:9px 13px;font:inherit;font-weight:600;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--or);color:var(--or);margin-top:8px}button.v{background:var(--vo);color:#111}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:10px 0}.g3 div{background:#0f0f13;border-radius:10px;padding:8px;text-align:center}.g3 b{display:block;font-family:Oswald,sans-serif;font-size:20px;color:var(--vo)}
+#nav{position:fixed;left:0;right:0;bottom:0;display:flex;background:#101014;border-top:1px solid var(--ln);padding-bottom:env(safe-area-inset-bottom,0px);z-index:9}
+#nav button{flex:1;background:none;color:var(--mu);border-radius:0;font-size:11px;padding:8px 0}#nav button.on{color:var(--vo);border-top:2px solid var(--vo)}
+.tmr{font:700 54px Oswald,sans-serif;text-align:center;color:var(--vo);margin:6px 0}.ov{overflow-x:auto}table{border-collapse:collapse;width:100%;font-size:13px}td,th{padding:6px;border-bottom:1px solid var(--ln);text-align:right;white-space:nowrap}td:first-child,th:first-child{text-align:left;white-space:normal}th{color:var(--vo)}tr.cl{cursor:pointer}
+.q{border-left:4px solid var(--vo);padding-left:10px;font-style:italic}.warn{background:#3a1a0e;border:1px solid var(--or);border-radius:10px;padding:9px;margin:8px 0}ul{padding-left:20px;margin:6px 0}li{margin:3px 0}textarea{width:100%;height:90px;background:#0f0f13;color:var(--tx);border:1px solid var(--ln);border-radius:9px}
+</style></head><body><div id="app"></div><div id="nav"></div>
+<script>
+const $=s=>document.querySelector(s);
+const F=`Curd (dahi) full-fat|61|3.5|0|.59|.1|120
+Chia seeds|490|17|34|4.6|7.7|630
+Boiled white channa|164|8.9|7.6|1.5|2.9|49
+Guava (amrood)|68|2.6|5.4|.23|.3|18
+Boiled lobiya|116|7.7|5|1.29|2.5|30
+Almonds (badam)|580|21|13|3.2|3.7|260
+Raisins (kishmish)|300|3|4|.2|1.9|50
+Whole egg, boiled|155|12.6|0|1.1|1.2|50
+Egg white, boiled|51|10.8|0|.03|.1|7
+Boiled beef|250|26|0|6|2.6|12
+Buffalo milk|97|3.8|0|.47|.2|170
+Cow milk|62|3.3|0|.4|0|120
+Homemade peanut butter|590|25|6|2.9|1.9|45
+Cucumber (kheera)|15|.7|.5|.2|.3|16
+Mixed fruits|50|.7|2|.1|.3|15
+Chana powder (sattu)|450|20|10|3|5|60
+Hemp seeds|552|31.6|4|9.9|8|70
+Roti (whole wheat)|260|8.5|3|1|2.5|30
+Chicken breast, boiled|165|31|0|1|1|15
+Masoor daal, cooked|116|9|8|1.3|3.3|19
+Moong daal, cooked|105|7|7.6|.8|1.4|27
+Rice, boiled|130|2.7|.4|.5|.2|10
+Oats|389|17|10|4|4.7|54
+Banana (kela)|89|1.1|2.6|.15|.3|5
+Apple (seb)|52|.3|2.4|.04|.1|6
+Orange (malta)|47|.9|2.4|.07|.1|40
+Dates (khajoor)|280|2.5|7|.4|1|39
+Spinach (palak)|23|2.9|2.2|.5|2.7|99
+Rohu fish, grilled|120|20|0|.8|1|60
+Mutton, boiled|258|25|0|5|2.7|11
+Paneer|265|18|0|2.6|.5|480
+Peanuts (mungphali)|567|26|8.5|3.3|4.6|92
+Walnuts (akhrot)|654|15|7|3|2.9|98
+Pumpkin seeds|559|30|6|7.8|8.8|46
+Sweet potato (shakarqandi)|86|1.6|3|.3|.6|30
+Carrot (gajar)|41|.9|2.8|.24|.3|33
+Roasted chana|364|19|17|2.9|5|57
+Honey (shahad)|304|.3|0|.2|.4|6
+Desi ghee|900|0|0|0|0|4
+Salan / curry (avg)|120|6|1.5|1|1|35
+Chicken salan|150|12|1|1|1|25
+Aloo (potato) salan|110|2|2|.4|.8|20
+Fruit chaat|70|.8|2|.1|.3|15`.split('\n').map(l=>{const a=l.split('|');return{n:a[0],k:+a[1],p:+a[2],f:+a[3],z:+a[4],i:+a[5],c:+a[6]}});
+const FI=n=>F.findIndex(f=>f.n.startsWith(n)),OP=()=>F.map((f,i)=>`<option value="${i}">${f.n}</option>`).join('');
+const MEALS={bf:'🍳 Breakfast',lu:'🍛 Lunch',di:'🌙 Dinner',sn:'🥜 Snacks (pumpkin, almonds…)',hd:'🥛 Haldi doodh (night)'},KEY='tayyabTracker2',DN=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const dp=()=>({bf:[[FI('Boiled white'),150],[FI('Boiled lobiya'),100],[FI('Curd'),250],[FI('Chia'),10],[FI('Chana powder'),10],[FI('Hemp'),25],[FI('Egg white'),133]],lu:[[FI('Boiled beef'),70],[FI('Mixed'),350],[FI('Cucumber'),200]],di:[[FI('Curd'),250],[FI('Whole egg'),100],[FI('Rice'),100],[FI('Salan'),100],[FI('Homemade'),10]],sn:[[FI('Almonds'),6],[FI('Pumpkin'),10],[FI('Raisins'),10]],hd:[[FI('Buffalo'),290]]});
+let S;try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!S.plan)S={plan:dp(),logs:{},weights:[],gs:'18:00',start:79.5,cf:[]};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const dk=d=>{d=d||new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+let today=dk(),tab=0;
+const L=k=>S.logs[k||today]||(S.logs[k||today]={bf:[],lu:[],sn:[],di:[],hd:[],w:0,g:{},sw:0,ob:0});
+(S.cf||[]).forEach(c=>F.push(c));if(!S.weights.length){S.weights.push({d:today,w:79.5});save()}
+const cur=()=>S.weights[S.weights.length-1].w;
+const tot=a=>a.reduce((t,[i,g])=>{const f=F[i],m=g/100;t.k+=f.k*m;t.p+=f.p*m;t.f+=f.f*m;t.z+=f.z*m;t.i+=f.i*m;t.c+=f.c*m;return t},{k:0,p:0,f:0,z:0,i:0,c:0});
+const di=l=>[...l.bf,...l.lu,...l.sn,...l.di];
+const SC={1:[['Chest',5],['Triceps',3]],2:[['Lats',3],['Upper back',2],['Biceps',3]],3:[['Shoulders',5],['Legs',5]],5:[['Chest',4],['Lats',3],['Biceps',3]],6:[['Shoulders',5],['Upper back',2],['Triceps',3],['Legs',4]]};
+const X={Chest:[['Barbell bench press',4,'8-10',120],['Incline dumbbell press',3,'10',90],['Chest dips',3,'10',90],['Pec-deck / cable fly',3,'12',60],['Push-ups',2,'to failure',60]],
+Triceps:[['Rope pushdown',3,'12',60],['Skull crushers',3,'10',75],['Overhead DB extension',3,'12',60]],
+Lats:[['Lat pulldown / pull-ups',4,'10',90],['One-arm DB row',3,'10',75],['Straight-arm pulldown',3,'12',60]],
+'Upper back':[['Seated cable row',3,'10',75],['Face pulls',3,'15',45]],
+Biceps:[['Barbell curl',3,'10',60],['Incline DB curl',3,'10',60],['Hammer curl',3,'12',60]],
+Shoulders:[['Overhead press',4,'8',120],['Lateral raise',4,'15',45],['Rear-delt fly',3,'15',45],['Arnold press',3,'10',75],['DB shrugs',3,'12',60]],
+Legs:[['Back squat',4,'8',150],['Leg press',3,'12',90],['Romanian deadlift',3,'10',90],['Leg curl',3,'12',60],['Calf raises',4,'15',45]]};
+const exs=d=>{let a=[];(SC[d]||[]).forEach(([m,n])=>X[m].slice(0,n).forEach(e=>a.push({m,n:e[0],s:e[1],r:e[2],t:e[3]})));return a};
+const tg=d=>d==4||d==0?{k:1900,p:130,l:'Rest day · lighter carbs, keep protein high'}:d==3||d==6?{k:2250,p:150,l:'HEAVY day (legs + shoulders) · extra carbs for fuel'}:{k:2050,p:140,l:'Training day · balanced fuel'};
+const Q=['Sweat now, shine later. 🔥','Every rep is a vote for the man you’re becoming.','Discipline beats motivation. Show up.','Abs are built in the kitchen, muscles in the gym.','75 kg is a number. The habit is the win.','Small steps daily = big change monthly.','Be stronger than your excuses.','Rest is part of the plan. Recover like a champ.'];
+const TIPS=['Sleep 7–8 hours: muscle grows while you sleep.','Warm up 8–10 min in winter: cold muscles get injured.','Drink warm water through the day: winter thirst is sneaky.','Protein in every meal, aim for 30–40 g each.','Lift with control: 2 s up, 2 s down.','Walk 20 min after dinner to help fat loss.','Get 10–15 min of morning sun for vitamin D.','Track weight once a week, not daily. Water weight lies.'];
+const bar=(a,v,m,u,c)=>`<div class=bl><span>${a}</span><span>${v.toFixed(v<10?1:0)} / ${m}${u}</span></div><div class=bar><i style="width:${Math.min(100,v/m*100)}%;background:${c||'var(--or)'}"></i></div>`;
+const arr=(s,k)=>s=='L'?L()[k]:S.plan[k];
+function ad(s,k){const i=+$('#s_'+s+k).value,g=+$('#g_'+s+k).value;if(!g)return;arr(s,k).push([i,g]);save();render()}
+function rm(s,k,j){arr(s,k).splice(j,1);save();render()}
+function fp(k){L()[k]=S.plan[k].map(x=>[...x]);save();render()}
+const meal=(k,a,s)=>{const t=tot(a);return `<div class=card><h3>${MEALS[k]} <small>${Math.round(t.k)} kcal · ${t.p.toFixed(0)} g protein</small></h3>${a.map(([i,g],j)=>`<div class=row><span>${F[i].n} · ${g} g</span><span class=mu>${Math.round(F[i].k*g/100)} kcal<b onclick="rm('${s}','${k}',${j})">✕</b></span></div>`).join('')||'<p class=mu>Nothing here yet</p>'}<div class=add><select id=s_${s}${k}>${OP()}</select><input id=g_${s}${k} type=number placeholder="grams"><button onclick="ad('${s}','${k}')">Add</button></div>${s=='L'?cust(k)+`<button class=ghost onclick="fp('${k}')">Load from my plan</button>`:''}</div>`};
+function hd(){const d=new Date();return `<div class=hd><h1>💪 <b>Tayyab</b> · Gym & Diet</h1><small id=clk></small></div>`}
+function clk(){const d=new Date(),e=$('#clk');if(e)e.textContent=DN[d.getDay()]+', '+d.toLocaleDateString('en-GB',{day:'numeric',month:'long',year:'numeric'})+' · '+d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});if(dk()!=today){today=dk();render()}}
+function vToday(){const d=new Date(),dw=d.getDay(),l=L(),t=tot(di(l)),T=tg(dw),E=exs(dw),dn=E.filter((e,j)=>(l.g[j]||0)>=e.s).length,cw=cur(),pr=Math.max(0,Math.min(100,(S.start-cw)/(S.start-75)*100)),wk=Math.max(0,(cw-75)/.5);
+const wd=dw==0?`<div class=warn>⚖️ <b>Weigh-in day!</b> Weigh yourself this morning: after the toilet, before food, same clothes, same scale.</div>`:`<p class=mu>Next weigh-in: Sunday morning (in ${(7-dw)%7} days).</p>`;
+return `<div class=card><h2>Weight goal</h2><div class=g3><div><b>${cw}</b>kg now</div><div><b>75</b>kg target</div><div><b>${(cw-75).toFixed(1)}</b>kg to go</div></div>${bar('Progress',pr,100,'%','var(--vo)')}<p class=mu>At a safe ~0.5 kg/week: about ${Math.ceil(wk)} weeks to go.</p>${wd}<div class=add><input id=wv type=number step=.1 placeholder="Weight kg" style="flex:1"><button onclick="wi()">Log weight</button></div></div>
+<div class=card><h2>${DN[dw]}</h2><p><b>${E.length?[...new Set(E.map(e=>e.m))].join(' + '):'Rest & recovery'}</b> · ${T.l}</p>${bar('Calories',t.k,T.k,' kcal')}${bar('Protein',t.p,T.p,' g','var(--vo)')}<p class=mu>Protein target = about 1.8 g per kg of body weight, to build muscle while losing fat. Activities done: <b>${dn}/${E.length}</b></p></div>
+<div class=card><h2>Minerals & fibre</h2>${bar('Fibre',t.f,30,' g')}${bar('Zinc',t.z,11,' mg')}${bar('Iron',t.i,8,' mg')}${bar('Calcium',t.c,1000,' mg')}</div>
+<div class=card><h2>🔥 Calories in vs out</h2><div class=g3><div><b>${Math.round(t.k)}</b>eaten</div><div><b>${bn(l,dw)}</b>burned</div><div><b>${Math.round(t.k-bn(l,dw))}</b>net</div></div><p class=mu>Burned = about 10 kcal per gym set done + any extra activity you add (walk, sports).</p><div class=add><input id=ob type=number placeholder="Extra activity kcal" value="${l.ob||''}" style="flex:1"><button onclick=sob()>Save</button></div></div><div class=card><h3>💧 Water (warm in winter) <small>250 ml per glass</small></h3>${bar('Glasses',l.w,12,'')}<div class=add><button onclick="wt(-1)">−</button><button class=v onclick="wt(1)">+ glass</button></div></div>
+${Object.keys(MEALS).map(k=>meal(k,l[k],'L')).join('')}<div class="card q">${Q[d.getDate()%Q.length]}<br><span class=mu>Tip: ${TIPS[d.getDate()%TIPS.length]}</span></div>`}
+function wt(n){const l=L();l.w=Math.max(0,l.w+n);save();render()}
+function wi(){const w=+$('#wv').value;if(!w)return;const x=S.weights.find(a=>a.d==today);x?x.w=w:S.weights.push({d:today,w});save();render()}
+function calc(){const v=$('#cf').value.toLowerCase(),g=+$('#cg').value,f=F.find(x=>x.n.toLowerCase()==v)||F.find(x=>x.n.toLowerCase().includes(v)),e=$('#cres');if(!f||!v||!g){e.textContent='Enter a food and grams to see nutrition.';return}const m=g/100;
+e.innerHTML=`<p><b>${f.n}</b> · ${g} g</p><div class=g3><div><b>${Math.round(f.k*m)}</b>kcal</div><div><b>${(f.p*m).toFixed(1)}</b>protein g</div><div><b>${(f.f*m).toFixed(1)}</b>fibre g</div><div><b>${(f.z*m).toFixed(2)}</b>zinc mg</div><div><b>${(f.i*m).toFixed(2)}</b>iron mg</div><div><b>${Math.round(f.c*m)}</b>calcium mg</div></div><div class=add><select id=cm>${Object.keys(MEALS).map(k=>`<option value=${k}>${MEALS[k]}</option>`)}</select><button onclick="ac(${F.indexOf(f)},${g})">Add to today</button></div>`}
+function ac(i,g){L()[$('#cm').value].push([i,g]);save();tab=0;render()}
+function pick(i){$('#cf').value=F[i].n;$('#cg').value=$('#cg').value||100;calc();scrollTo(0,0)}
+function vFood(){const pt=tot(Object.values(S.plan).flat());
+return `<div class=card><h2>🧮 Nutrition calculator</h2><input id=cf list=fl placeholder="Type a food name" oninput=calc() style="width:100%;margin-bottom:6px"><datalist id=fl>${F.map(f=>`<option value="${f.n}">`).join('')}</datalist><input id=cg type=number placeholder="Amount in grams" oninput=calc() style="width:100%"><div id=cres class=mu style="margin-top:8px">Enter a food and grams to see nutrition.</div></div>
+<div class=card><h2>📋 My diet plan</h2><p class=mu>Plan total: <b>${Math.round(pt.k)} kcal · ${pt.p.toFixed(0)} g protein · ${pt.f.toFixed(0)} g fibre · ${pt.z.toFixed(1)} mg zinc</b>. Edit any meal below whenever your plan changes, then use “Load from my plan” on the Today tab.</p><button class=ghost onclick="if(confirm('Reset to the original plan?')){S.plan=dp();save();render()}">Reset to original plan</button></div>
+${Object.keys(MEALS).map(k=>meal(k,S.plan[k],'P')).join('')}
+<div class=card><h2>🥩 Best protein picks</h2><p class=mu>Per 100 g: chicken breast 31 g · hemp seeds 32 g · pumpkin seeds 30 g · boiled beef 26 g · egg whites 11 g (very low calorie) · rohu 20 g · paneer 18 g.</p></div>
+<div class=card><h2>🇵🇰 Food guide (per 100 g)</h2><p class=mu>Tap a food to open it in the calculator. ★ = very protein-dense.</p><div class=ov><table><tr><th>Food</th><th>kcal</th><th>P</th><th>Fib</th><th>Zn</th><th>Fe</th><th>Ca</th></tr>${F.map((f,i)=>`<tr class=cl onclick="pick(${i})"><td>${f.p*4/f.k>.3?'★ ':''}${f.n}</td><td>${f.k}</td><td>${f.p}</td><td>${f.f}</td><td>${f.z}</td><td>${f.i}</td><td>${f.c}</td></tr>`).join('')}</table></div><p class=mu>Values are typical estimates and vary by preparation.</p></div>`}
+let rt=-1,ti=null;
+function tick(){const e=$('#tmr');if(e)e.textContent=rt>0?Math.floor(rt/60)+':'+String(rt%60).padStart(2,'0'):rt==0?'GO! 🔥':'Ready'}
+function rest(s){clearInterval(ti);rt=s;tick();ti=setInterval(()=>{rt--;tick();if(rt<=0){clearInterval(ti);navigator.vibrate&&navigator.vibrate([300,100,300])}},1000)}
+function sd(){const l=L(),E=exs(new Date().getDay()),i=E.findIndex((e,j)=>(l.g[j]||0)<E[j].s);if(i<0)return;l.g[i]=(l.g[i]||0)+1;save();rest(E[i].t);render()}
+const t12=m=>{m=(Math.round(m)+1440)%1440;let h=Math.floor(m/60),a=h>=12?'PM':'AM';h=h%12||12;return h+':'+String(m%60).padStart(2,'0')+' '+a};
+function vGym(){const dw=new Date().getDay(),E=exs(dw),l=L(),[h,mi]=S.gs.split(':').map(Number),g0=h*60+mi;let w;
+if(!E.length)w=`<div class=card><h2>😌 Rest day</h2><p>No lifting today. Do 20–30 min easy walk, stretch hips, back and shoulders, and eat enough protein. Muscles grow during recovery.</p></div>`;
+else{const i=E.findIndex((e,j)=>(l.g[j]||0)<e.s),dn=E.filter((e,j)=>(l.g[j]||0)>=e.s).length,e=E[i];
+w=`<div class=card><h2>🏋 Mini trainer</h2>${i<0?'<p><b>Workout complete! 🏆 Eat your post-workout protein.</b></p>':`<p class=mu>${e.m}</p><h3 style="font-size:22px">${e.n}</h3><p>Set <b>${(l.g[i]||0)+1}/${e.s}</b> · <b>${e.r}</b> reps · rest <b>${e.t} s</b></p><div class=tmr id=tmr></div><div class=add><button class=v style="flex:1" onclick=sd()>✔ Set done (start rest)</button><button class=ghost style="margin:0" onclick="clearInterval(ti);rt=-1;tick()">Skip</button></div>`}${bar('Activities done',dn,E.length,'','var(--vo)')}</div>`}
+let m=g0+10,rows='';E.forEach((e,j)=>{const d=l.g[j]||0;rows+=`<div class=row><span>${t12(m)} · ${e.n}<br><span class=mu>${e.s}×${e.r} · rest ${e.t}s</span></span><span>${d>=e.s?'✅':d+'/'+e.s}</span></div>`;m+=e.s*(.75+e.t/60)});
+const end=m,F2=[[420,'Wake: warm water + lemon + 1 tsp honey. Step into morning sun 10 min ☀️'],[510,'Breakfast: channa, lobiya, curd, seed mix + 4 egg whites'],[600,'Water: 2 glasses at work'],[840,'Lunch: 70 g beef + fruits + cucumber'],[960,'Water: 2 glasses'],[1230,'Dinner: curd, eggs, rice/salan'],[1350,'Haldi doodh before sleep (immunity + skin)']];
+if(E.length)F2.push([g0-10,'Sip 250 ml warm water'],[(g0+end)/2,'Water: 150–200 ml every 15 min'],[end+15,'Gym done: water + light stretch']);
+F2.sort((a,b)=>a[0]-b[0]);
+const ex=dw==3||dw==6?'Heavy day: make the dinner rice/salan the bigger 200 g portion to refuel.':dw==4||dw==0?'Rest day: cut roti/rice a little, fill up on salad, daal, channa, palak.':'Training day: stick to the plan.';
+return w+`<div class=card><h2>⏱ Session schedule</h2><label class=mu>Gym start time </label><input type=time value="${S.gs}" onchange="S.gs=this.value;save();render()">${E.length?`<p class=mu>10 min warm-up first, then est. ${Math.round(end-g0)} min total.</p>${rows}`:''}</div>
+<div class=card><h2>🍽 Fuel & water timeline (winter)</h2><p class=mu>${ex}</p>${F2.map(a=>`<div class=row><b style="color:var(--vo);margin:0">${t12(a[0])}</b><span style="text-align:right">${a[1]}</span></div>`).join('')}</div>`}
+function vWeek(){const n=new Date(),mo=new Date(n);mo.setDate(n.getDate()-((n.getDay()+6)%7));let r='',A={k:0,p:0,f:0,z:0,i:0,c:0},nd=0,ad_=0,at=0;
+for(let i=0;i<7;i++){const d=new Date(mo);d.setDate(mo.getDate()+i);const k=dk(d),l=S.logs[k],dw=d.getDay(),E=exs(dw),t=l?tot(di(l)):null,dn=l?E.filter((e,j)=>(l.g[j]||0)>=e.s).length:0;
+if(t&&t.k>0){nd++;for(const x in A)A[x]+=t[x]}ad_+=dn;at+=E.length;
+r+=`<tr><td>${DN[dw].slice(0,3)} ${d.getDate()}</td><td>${E.length?dn+'/'+E.length:'Rest'}</td><td>${t?Math.round(t.k):'–'}</td><td>${t?t.p.toFixed(0):'–'}</td><td>${l?bn(l,dw):'–'}</td><td>${l?l.w:'–'}</td></tr>`}
+const av=x=>nd?(A[x]/nd).toFixed(1):'–';
+return `<div class=card><h2>📅 This week</h2><div class=ov><table><tr><th>Day</th><th>Gym</th><th>kcal</th><th>Prot g</th><th>Burn</th><th>Water</th></tr>${r}</table></div>${bar('Activities this week',ad_,at,'','var(--vo)')}</div>
+<div class=card><h2>Weekly averages (${nd} logged days)</h2><div class=g3><div><b>${nd?Math.round(A.k/nd):'–'}</b>kcal</div><div><b>${av('p')}</b>protein g</div><div><b>${av('f')}</b>fibre g</div><div><b>${av('z')}</b>zinc mg</div><div><b>${av('i')}</b>iron mg</div><div><b>${nd?Math.round(A.c/nd):'–'}</b>calcium mg</div></div></div>
+<div class=card><h2>⚖️ Weight log</h2>${S.weights.slice(-8).reverse().map(w=>`<div class=row><span>${w.d}</span><b style="margin:0;color:var(--vo)">${w.w} kg</b></div>`).join('')}<p class=mu>Check weight once a week: Sunday morning, before breakfast.</p></div>`}
+function sw(n){const l=L();l.sw=Math.max(0,l.sw+n);save();render()}
+function vSkinOld(){const l=L();let eg=0,dy=0;di(l).forEach(([i,g])=>{const n=F[i].n;if(/^Whole egg/.test(n))eg+=g/50;if(/milk|curd|paneer/i.test(n))dy+=g});
+return `<div class=card><h2>✨ Skin watch (today)</h2><div class=g3><div><b>${eg.toFixed(0)}</b>whole eggs</div><div><b>${Math.round(dy)}</b>dairy g</div><div><b>${l.sw}</b>sweet/fried</div></div><div class=add><span class=mu>Sweets / fried items:</span><button onclick="sw(-1)">−</button><button class=v onclick="sw(1)">+</button></div>
+${eg>3?'<div class=warn>🥚 Many whole eggs today. For some people this can trigger breakouts. Balance with cucumber, water, and fibre, and try mint tea.</div>':''}${dy>700?'<div class=warn>🥛 Lots of dairy today. Milk and curd can flare acne in some people. Spread it through the day and drink more water.</div>':''}${l.sw>1?'<div class=warn>🍬 Sugar and fried food spike oil production. Swap for fruit or dates.</div>':''}</div>
+<div class=card><h2>How to eat triggers safely</h2><ul><li><b>Eggs:</b> keep whole eggs to 2–3 a day, extra protein from egg whites. Eat with salad and drink water after.</li><li><b>Milk/curd:</b> choose plain curd, no sugar. Pair with cucumber or mint.</li><li><b>Peanut butter:</b> keep to 10 g. Too much oil can aggravate skin.</li><li><b>Sugar, fried, chai with sugar:</b> the biggest triggers. Cut them first.</li><li><b>Help from inside:</b> zinc (pumpkin and hemp seeds), water, fibre, sleep 7–8 h, wash face after sweating.</li></ul></div>
+<div class=card><h2>🏠 Homemade care (no market products)</h2><ul><li><b>Besan mask:</b> 1 tbsp besan + pinch haldi + rose water. 10 min, rinse with lukewarm water, 2–3× a week.</li><li><b>Multani mitti:</b> with rose water for oily skin, once a week.</li><li><b>Honey spot care:</b> dab raw honey on a pimple for 15 min.</li><li><b>Cucumber slices</b> for puffy, tired skin.</li><li><b>Winter dryness:</b> a little aloe vera gel or a drop of almond oil on damp skin.</li><li><b>Oats scrub:</b> ground oats + curd, gentle, once a week.</li></ul><p class=mu>Patch-test first. If acne is severe or painful, see a dermatologist.</p></div>`}
+function vMore(){const d=JSON.stringify(S);return `<div class=card><h2>🛡 Immunity & strength</h2><ul><li>Zinc foods: beef, hemp and pumpkin seeds, chickpeas. Zinc supports testosterone and immunity.</li><li>Heavy compound lifts (squat, bench, rows) support natural testosterone.</li><li>Sleep 7–8 h, get sunlight, keep body fat in check, avoid smoking.</li><li>Winter helpers: garlic, ginger, kahwa, amla, orange (malta), haldi doodh.</li></ul></div>
+<div class="card q">${Q[(new Date().getDate()+3)%Q.length]}</div><div class=card><h2>Tips & tricks</h2><ul>${TIPS.map(t=>`<li>${t}</li>`).join('')}</ul></div>
+`}
+const bn=(l,dw)=>{let s=0;exs(dw).forEach((e,j)=>s+=Math.min(l.g[j]||0,e.s));return Math.round(s*10+(+l.ob||0))};
+const sob=()=>{L().ob=+$('#ob').value||0;save();render()};
+const qa=(a,g)=>{L().di.push([FI(a=='Rice'?'Rice':'Salan'),g]);save();render()};
+function cu(k){const n=$('#cn'+k).value.trim(),g=+$('#cgm'+k).value,K=+$('#ck'+k).value,P=+$('#cq'+k).value||0;if(!n||!g||!K)return;const k1=K/g*100;let i=F.findIndex(f=>f.cu&&f.n==n&&Math.abs(f.k-k1)<1);if(i<0){const o={n,k:k1,p:P/g*100,f:0,z:0,i:0,c:0,cu:1};F.push(o);(S.cf=S.cf||[]).push(o);i=F.length-1}L()[k].push([i,g]);save();render()}
+const cust=k=>(k=='di'?`<div class=add style="flex-wrap:wrap"><span class=mu>Quick:</span>${[['Rice',100],['Rice',200],['Salan',100],['Salan',200]].map(([a,g])=>`<button class=v onclick="qa('${a}',${g})">${a} ${g} g</button>`).join('')}</div>`:'')+`<details><summary class=mu style="margin-top:8px;cursor:pointer">✏️ Custom food (not in list)</summary><div class=add style="flex-wrap:wrap"><input id=cn${k} placeholder="Food name" style="flex:1;min-width:110px"><input id=cgm${k} type=number placeholder="grams"><input id=ck${k} type=number placeholder="total kcal"><input id=cq${k} type=number placeholder="protein g"><button onclick="cu('${k}')">Add</button></div></details>`;
+const chips=(a,f)=>`<div style="display:flex;flex-wrap:wrap;gap:6px;margin-top:8px">${a.map(x=>`<button class=ghost style="margin:0;padding:6px 10px;font-size:13px" onclick="${f}('${x}')">${x}</button>`).join('')}</div>`;
+const SKD=`egg|C|Rich in protein and biotin, but many whole eggs can trigger breakouts in some people.|Keep to 2–3 whole eggs, use whites for extra protein, eat with cucumber and drink water.
+milk,doodh|C|Milk can raise oil-producing hormones and flare acne in some people.|Small cup, unsweetened. Haldi doodh at night is fine while skin stays clear; if acne worsens, pause 3 weeks.
+curd,dahi,yogurt|N|Probiotics help the gut-skin link, but a lot of dairy may trigger acne.|Plain, unsweetened, add cucumber or mint.
+ghee|N|Healthy fat for the skin barrier in small amounts.|1 tsp a day at most.
+peanut|C|Oily and high in omega-6; excess may worsen oily skin.|Keep peanut butter to 10 g.
+sugar,mithai,sweets,cola,soda,chai|C|Sugar spikes insulin and oil: a top acne trigger.|Swap for dates or fruit; take chai without sugar.
+fried,samosa,pakora,chips|C|Greasy fried food can aggravate breakouts.|Grill or bake; keep to once a week.
+bread,maida,naan,rice|N|Refined carbs raise blood sugar; moderate rice is fine.|100–150 g with salad and fibre.
+beef,mutton|N|Rich in zinc which helps skin repair; fatty cuts are heavy.|70–100 g lean and boiled.
+chicken|G|Lean protein with zinc and niacin for repair.|Boiled or grilled, skin removed.
+fish,rohu|G|Omega-3 calms inflammation.|Grilled, 2–3 times a week.
+almond,badam|G|Vitamin E protects skin from damage.|5–8 soaked almonds.
+walnut,akhrot|G|Omega-3 reduces inflammation.|2–3 halves.
+pumpkin seed,hemp,chia|G|Zinc and omega-3 help oil balance and healing.|10–25 g daily.
+cucumber,kheera|G|Hydrating and cooling.|Daily, plus slices on the face.
+carrot,gajar,sweet potato|G|Beta-carotene becomes vitamin A for skin renewal.|1 medium a day.
+spinach,palak|G|Iron, vitamin C and A for glow.|Lightly cooked.
+orange,malta,guava,amla|G|Vitamin C builds collagen and fades marks.|1 fruit daily; amla is strongest.
+papaya,banana,apple,fruit|G|Vitamins, fibre and water add glow.|Whole fruit, not juice.
+haldi,turmeric|G|Curcumin is anti-inflammatory and antibacterial.|A pinch in warm milk with black pepper.
+honey|N|Antibacterial on skin; as food it is still sugar.|1 tsp at most.
+green tea,mint,pudina|G|Antioxidants may calm acne.|2 cups, no sugar.
+chana,channa,lobia,daal|G|Zinc, fibre and low-GI carbs keep skin steady.|Great daily.
+date,khajoor|N|Fibre and minerals but sugary.|2–3 a day.
+protein powder,whey|C|Whey is linked to acne in some people.|Prefer eggs, chicken and channa.`.split('\n').map(l=>{const a=l.split('|');return{k:a[0].split(','),e:a[1],w:a[2],t:a[3]}});
+const EF={G:'✅ Good for skin',C:'⚠️ Can trigger breakouts',N:'➖ Neutral, depends on amount'};
+const skA=q=>{q=q.toLowerCase();const m=SKD.find(s=>s.k.some(x=>q.includes(x)));return m?`<b>${EF[m.e]}</b><br>${m.w}<br><span class=mu>How to eat it: ${m.t}</span>`:null};
+function sk(q){q=q||$('#sq').value;$('#sq').value=q;$('#sr').innerHTML=skA(q)||'I don’t have that food yet. Rule of thumb: whole, high-fibre, low-sugar foods help skin; sugar, deep-fried and very oily foods often hurt it.'}
+const ETD=`incline|Upper chest|Bench at 30°. Press dumbbells up and slightly in, lower slowly.|Keep elbows under 45° from the body.
+bench|Chest, triceps, front delts|Lie flat, feet planted, shoulder blades pinched. Lower the bar to mid-chest, press up without bouncing.|Keep wrists straight; use a spotter.
+dips|Lower chest, triceps|Lean forward a little, lower until shoulders are at elbow height.|Stop if shoulders pinch.
+fly,pec deck|Chest|Soft elbows, hug a big tree, squeeze in the middle.|Light weight, slow stretch.
+push-up,pushup|Chest, triceps|Straight body line, chest to floor.|Good finisher to failure.
+pushdown,skull,tricep|Triceps|Elbows pinned to sides, extend fully, control the return.|Don’t swing.
+face pull|Rear delts, upper back|Pull the rope to your face, elbows high.|Light and slow, great for posture.
+lateral raise|Side delts|Lift to shoulder height, lead with elbows.|Light weight, no momentum.
+rear delt|Rear delts|Hinge forward, raise arms wide, squeeze shoulder blades.|Light weight.
+shrug|Traps|Lift shoulders straight up, hold 1 s.|Control it, no rolling.
+overhead press,shoulder press,arnold|Shoulders|Brace core, press straight overhead without arching.|Squeeze glutes.
+lats,pulldown,pull-up,pull up|Lats|Pull elbows down to the ribs, chest up.|Think elbows, not hands.
+rows,seated row,cable row,db row|Upper back, lats|Hinge, flat back, pull to lower ribs, squeeze blades.|Don’t jerk with the lower back.
+leg curl|Hamstrings|Curl heels to glutes, lower slowly.|Don’t lift hips.
+leg press|Quads, glutes|Feet shoulder width, lower to 90°, don’t lock knees.|Keep hips on the seat.
+curl,bicep,hammer|Biceps|Elbows still, curl, squeeze, lower for 2 s.|No swinging.
+squat|Quads, glutes, core|Feet shoulder width, sit between the hips, knees over toes, chest up, drive through heels.|Go to parallel if mobility allows.
+deadlift,romanian|Hamstrings, glutes, back|Soft knees, push hips back, bar slides down thighs, back flat.|Feel the hamstring stretch.
+calf|Calves|Full stretch at the bottom, pause at the top.|Slow, 15+ reps.`.split('\n').map(l=>{const a=l.split('|');return{k:a[0].split(','),m:a[1],h:a[2],t:a[3]}});
+const GQ=[['how much protein,protein need,daily protein','Aim for about 140 g protein a day (≈1.8 g/kg), spread across breakfast, lunch and dinner. Heavy days up to 150 g.'],['leg day,heavy day,what to eat','On heavy days (Wed, Sat) make dinner rice/salan the bigger 200 g portion, keep breakfast channa/lobiya and the 4 egg whites, and drink more water.'],['lose fat,fat loss,belly,weight loss','Stay around 1900–2050 kcal, keep protein high, lift 5 days, walk 20 min after dinner and lose about 0.5 kg per week.'],['how often to weigh,weigh,weight check','Once a week is best: Sunday morning, after the toilet, before breakfast, same scale. Daily weight swings are mostly water.'],['water,drink','About 3 L a day: 12 glasses of 250 ml, warm in winter, spread through the day with 150–200 ml every 15 min while lifting.'],['recover,sleep,rest day','Sleep 7–8 h. Rest days (Thu, Sun) are for walking, stretching and eating enough protein.'],['build muscle,muscle gain','Progressive overload: add a little weight or a rep each week, eat enough protein and sleep well.']].map(([k,a])=>({k:k.split(','),a}));
+const SW=['boiled','whole','cooked','homemade','full','with','mix','avg'];
+function fd(q){let b=null,bs=0;F.forEach(f=>{const s=f.n.toLowerCase().split(/[ ,()\/]+/).filter(t=>t.length>2&&!SW.includes(t)&&q.includes(t)).reduce((a,t)=>a+t.length,0);if(s>bs){bs=s;b=f}});return b}
+function ask(q){q=(q||$('#aq').value).trim();if(!q)return;$('#aq').value=q;const l=q.toLowerCase();let h='';const g=GQ.find(x=>x.k.some(k=>l.includes(k))),e=ETD.find(x=>x.k.some(k=>l.includes(k)));if(g)h+=g.a+'<br><br>';if(e)h+=`<b>Muscles:</b> ${e.m}<br><b>How:</b> ${e.h}<br><b>Tip:</b> ${e.t}<br><br>`;const f=!e&&!g?fd(l):null;if(f)h+=`<b>${f.n}</b> per 100 g: ${Math.round(f.k)} kcal, ${f.p.toFixed(1)} g protein, ${f.f} g fibre, zinc ${f.z} mg, iron ${f.i} mg, calcium ${f.c} mg.<br>${f.p*4/f.k>.3?'💪 Lean and protein-dense: great for muscle while cutting.':f.k>400?'⚡ Calorie-dense: very nutritious, keep portions small on a fat-loss plan.':f.k<60?'🥗 Very light: eat freely.':'👍 A balanced choice.'}<br>${skA(f.n)||''}`;$('#ar').innerHTML=h||'Try asking about an exercise (“how to squat”), a food (“protein in beef”), or a topic like protein, fat loss, water or weigh-ins.'}
+function vCoach(){return `<div class=card><h2>🤖 Personal assistant</h2><p class=mu>Ask about any exercise or food. Tap an option or type your own question.</p><div class=add><input id=aq placeholder="e.g. how to do bench press" style="flex:1" onkeydown="if(event.key=='Enter')ask()"><button onclick=ask()>Ask</button></div>${chips(['How to do bench press','How to squat','Protein in egg whites','Is beef good?','What to eat on leg day','How much protein do I need','How to lose fat','Is rice okay','Best exercise for lats','How often to weigh'],'ask')}<div id=ar style="margin-top:12px"></div></div>`}
+function vSkin(){return `<div class=card><h2>🩺 Mini skin doctor</h2><p class=mu>Ask about any food and get its effect on skin right away.</p><div class=add><input id=sq placeholder="e.g. milk, peanut butter, sugar" style="flex:1" onkeydown="if(event.key=='Enter')sk()"><button onclick=sk()>Ask</button></div>${chips(['Egg','Milk','Curd','Peanut butter','Sugar chai','Almonds','Cucumber','Haldi','Rice','Fried food'],'sk')}<div id=sr style="margin-top:10px"></div></div>`+vSkinOld()+`<div class=card><h2>🍎 Foods that help skin</h2><ul><li>Pumpkin, hemp and chia seeds (zinc, omega-3)</li><li>Almonds, walnuts (vitamin E, omega-3)</li><li>Carrot, sweet potato (vitamin A)</li><li>Orange, guava, amla (vitamin C)</li><li>Cucumber, palak, channa, lobiya, fish</li><li>Plenty of warm water and mint or green tea</li></ul><h3 style="margin-top:8px">Skin tips</h3><ul><li>Wash face after the gym, don’t scrub hard.</li><li>Change pillowcase weekly; keep hands off pimples.</li><li>Moisturise in winter with aloe or a drop of almond oil.</li></ul></div><div class=card><h2>💇 Hair care</h2><p><b>Foods:</b> eggs (protein, biotin), palak and channa (iron), almonds, walnuts, pumpkin and hemp seeds (zinc, omega-3), curd, amla, orange, sweet potato, fish.</p><ul><li>Keep protein high and avoid crash dieting, which sheds hair.</li><li>Warm oil massage 2× a week; wash with lukewarm, not hot, water in winter.</li><li>Sleep well and manage stress.</li></ul></div><div class=card><h2>👵 Grandma’s drawer</h2><ul><li><b>Methi dana</b> soaked overnight: drink the water in the morning for hair and digestion.</li><li><b>Warm coconut or mustard oil</b> with curry leaves for scalp massage.</li><li><b>Ajwain + saunf water</b> for bloating after heavy meals.</li><li><b>Jeera water</b> in the morning for digestion.</li><li><b>Haldi + black pepper in milk</b> for winter cough and immunity.</li><li><b>Ginger + honey</b> in warm water for a sore throat.</li><li><b>Besan + curd + haldi</b> face pack for glow.</li><li><b>Rose water</b> as a natural toner.</li><li><b>Isabgol</b> before bed with water for gentle digestion.</li></ul></div><div class=card><h2>🧺 Pantry advice</h2><p><b>Keep stocked:</b> chana, lobiya, masoor, moong, oats, whole wheat atta; chia, hemp, pumpkin seeds, almonds, walnuts, raisins, dates; haldi, black pepper, jeera, ajwain, saunf, methi dana, dalchini; honey, ginger, garlic, lemon, amla, aloe, multani mitti, rose water; coconut or mustard oil and a little desi ghee.</p><ul><li>Boil chana and lobiya in batches and freeze portions.</li><li>Store nuts and seeds in airtight jars away from heat and light.</li><li>Keep sugar, biscuits, namkeen and soft drinks out of the house.</li><li>Buy seasonal fruit; in winter keep kahwa spices and dry fruits handy.</li></ul></div>`}
+const TB=['🏠|Today','🍽|Food','🏋|Gym','📅|Week','🤖|Coach','✨|Skin','⚡|Tips'];
+function render(){const V=[vToday,vFood,vGym,vWeek,vCoach,vSkin,vMore][tab]();$('#app').innerHTML=hd()+V;$('#nav').innerHTML=TB.map((t,i)=>{const[a,b]=t.split('|');return `<button class="${i==tab?'on':''}" onclick="tab=${i};render();scrollTo(0,0)">${a}<br>${b}</button>`}).join('');tick();clk()}
+render();setInterval(clk,1000);
+</script></body></html>
